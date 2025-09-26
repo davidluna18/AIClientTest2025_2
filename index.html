@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Patient Registration</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #9face6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: #fff;
+      padding: 1rem;
+      border-radius: 10px;
+      box-shadow: 0px 3px 12px rgba(0,0,0,0.15);
+      width: 100%;
+      max-width: 650px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 0.8rem;
+      font-size: 1.2rem;
+      color: #333;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem 1rem;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #444;
+    }
+
+    input {
+      padding: 0.4rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-top: 0.2rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: #6c63ff;
+      box-shadow: 0 0 4px rgba(108, 99, 255, 0.4);
+      outline: none;
+    }
+
+    .full-width {
+      grid-column: span 2;
+    }
+
+    button {
+      background: #6c63ff;
+      color: #fff;
+      padding: 0.55rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #5848d6;
+    }
+
+    .success, .error {
+      text-align: center;
+      padding: 0.6rem;
+      margin-top: 0.6rem;
+      border-radius: 5px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .success { background: #d4edda; color: #155724; }
+    .error { background: #f8d7da; color: #721c24; }
+
+    .button-group {
+      display: flex;
+      gap: 0.6rem;
+      grid-column: span 2;
+    }
+    .button-group button {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Registro de Paciente</h1>
+    <form id="patientForm">
+      <label>Nombre
+        <input type="text" name="first_name" required>
+      </label>
+      <label>Apellido
+        <input type="text" name="last_name" required>
+      </label>
+      <label class="full-width">Identification Number
+        <input type="text" name="identification_number" required>
+      </label>
+      <label>Pregnancies
+        <input type="number" name="pregnancies">
+      </label>
+      <label>Glucose
+        <input type="number" name="glucose">
+      </label>
+      <label>Blood Pressure
+        <input type="number" name="bloodpressure">
+      </label>
+      <label>Skin Thickness
+        <input type="number" name="skinthickness">
+      </label>
+      <label>Insulin
+        <input type="number" name="insulin">
+      </label>
+      <label>BMI
+        <input type="number" step="0.01" name="bmi">
+      </label>
+      <label>Diabetes Pedigree Function
+        <input type="number" step="0.001" name="diabetespedigreefunction">
+      </label>
+      <label>Age
+        <input type="number" name="age">
+      </label>
+      <div class="button-group">
+        <button type="submit">Guardar Información</button>
+        <button type="button" id="predictBtn">Predicción</button>
+      </div>
+    </form>
+    <div id="message"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("patientForm");
+    const messageDiv = document.getElementById("message");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target).entries());
+
+      const response = await fetch("http://localhost:8000/patient", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+      if (response.ok) {
+        messageDiv.innerHTML = `<div class="success">Paciente Guardado Exitosamente ✅</div>`;
+        form.reset();
+      } else {
+        messageDiv.innerHTML = `<div class="error">❌ Error: ${result.detail || "Something went wrong"}</div>`;
+      }
+    });
+
+    document.getElementById("predictBtn").addEventListener("click", async () => {
+      const data = Object.fromEntries(new FormData(form).entries());
+
+      const response = await fetch("http://localhost:8000/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+      if (response.ok) {
+        messageDiv.innerHTML = `<div class="success">Predicción: ${result.prediction}</div>`;
+      } else {
+        messageDiv.innerHTML = `<div class="error">❌ Error: ${result.detail || "Error en la Predicción"}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>
